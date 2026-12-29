@@ -1,0 +1,64 @@
+/* Esercitazioni di Geometria. Tema unico scuro (lavagna), come le presentazioni. */
+:root {
+  --bg: #0d1117; --stage: #0a0e14; --panel: #131a25; --line: #243042;
+  --ink: #e8e6e1; --muted: #98a2b1;
+  --dato: #4C9FEA; --teoria: #CC9317; --due: #D36BC0; --stima: #1BA881; --errore: #E8605A;
+  --f-ui: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --f-text: "Source Serif 4", Georgia, "Times New Roman", serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box }
+html, body { height: 100% }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 var(--f-text) }
+[hidden] { display: none !important }
+a { color: var(--dato) }
+b { font-weight: 600 }
+
+
+.sopra { font: 500 .82rem/1.2 var(--f-ui); color: var(--muted) } .sopra a { color: inherit; text-underline-offset: 3px }
+.btn { font: 500 .9rem/1.2 var(--f-ui); background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 9px; padding: .65em 1.05em; cursor: pointer; text-decoration: none; display: inline-block }
+.btn:hover { border-color: #3a4c66 } .btn.primary { background: #1a2b40; border-color: #2e4d70 }
+.btn.grande { padding: .75em 1.5em; font-size: 1.02rem; background: #1f5f9e; border-color: #3a83c9; color: #fff } .btn.grande:hover { background: #2870b6 }
+:is(a, .btn, input, textarea, button, summary):focus-visible { outline: 2px solid var(--dato); outline-offset: 2px }
+.bottoni { display: flex; flex-wrap: wrap; gap: 9px; align-items: center }
+.small { font-size: .88em; color: var(--muted) }
+.box { border: 1px solid; border-radius: 10px; padding: .75em .95em; margin: 1.2em 0 } .box > p { margin: .4em 0 }
+.tag { display: block; font: 600 .84rem/1.25 var(--f-ui); margin-bottom: .45em }
+.att { background: color-mix(in srgb, var(--teoria) 9%, transparent); border-color: color-mix(in srgb, var(--teoria) 42%, transparent) } .att .tag { color: #e2b04a }
+.ricorda { background: color-mix(in srgb, var(--stima) 9%, transparent); border-color: color-mix(in srgb, var(--stima) 40%, transparent) } .ricorda .tag { color: #4fcaa6; font-size: 1.25rem }
+mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; margin: .55em 0 !important; padding: 2px 0 }
+
+#casa, #ese { max-width: 940px; margin: 0 auto; padding: 24px max(18px, env(safe-area-inset-right, 0px)) 90px max(18px, env(safe-area-inset-left, 0px)) }
+#casa { max-width: 1120px }
+h1 { font: 600 clamp(1.5rem, 3.6vw, 2.2rem)/1.12 var(--f-ui); margin: .35em 0 .6em; text-wrap: balance } #casa h1 { font-size: clamp(2rem, 4.6vw, 3.2rem); margin-top: 0 }
+h2 { font: 600 1.35rem/1.2 var(--f-ui); margin: 1.9em 0 .6em } h3 { margin: 0; font: 600 1.14rem/1.25 var(--f-ui) }
+.apertura { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 36px; align-items: center }
+#piano { width: 100%; aspect-ratio: 1.25; display: block; background: var(--stage); border: 1px solid var(--line); border-radius: 14px }
+#percento { font: 500 1rem/1.4 var(--f-ui); color: var(--muted) } #percento strong { color: #4fcaa6; font-size: 1.5em }
+.episodi { list-style: none; margin: 0; padding: 0 } .episodi li { border-top: 1px solid var(--line) } .episodi li:last-child { border-bottom: 1px solid var(--line) }
+.episodi a { display: grid; grid-template-columns: minmax(0, 1fr) 9.5em; gap: 4px 20px; padding: 16px 6px; color: inherit; text-decoration: none; align-items: center } .episodi a:hover { background: var(--panel) }
+.episodi p { margin: .25em 0 0; color: #bcc3cd; max-width: 64ch } .episodi .lato { font: 500 .86rem/1.4 var(--f-ui); color: var(--muted) }
+.corti a { grid-template-columns: minmax(0, 1fr) auto; padding: 11px 6px } .corti a > span:first-child { display: none } .corti p { font: 400 .88rem/1.4 var(--f-ui); color: var(--muted) }
+.barra { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; margin-top: 7px } .barra i { display: block; height: 100%; background: var(--stima) }
+.gradi { display: flex; gap: 4px } .gradi i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--muted) } .gradi i.si { background: var(--stima); border-color: var(--stima) }
+details { border-top: 1px solid var(--line) } details:last-of-type { border-bottom: 1px solid var(--line) } summary { font: 600 1.02rem/1.35 var(--f-ui); padding: .8em .2em; cursor: pointer } details > div { padding: 0 .2em .8em 1.2em } details p { margin: .5em 0 } details ol, details ul { margin: .4em 0; padding-left: 1.3em }
+.prova { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 26px; align-items: center; border-top: 1px solid var(--line); padding: 16px 0 } .prova h2 { margin: 0 0 .25em } .prova p { margin: 0 }
+
+.consegna { font-size: 1.05em } .consegna p { margin: .5em 0 }
+.quesito { border-top: 1px solid var(--line); padding: 14px 0 10px; margin-top: 16px } .quesito > p:first-child { margin-top: .2em } .quesito > .small { margin: .1em 0 .8em }
+.risposta { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin: .7em 0 .4em }
+.risposta :is(input, textarea) { font: 500 1.05rem/1.4 var(--f-ui); background: var(--panel); color: var(--ink); border: 1px solid #3b4b64; border-radius: 8px; padding: .45em .65em; min-width: 0; max-width: 100% }
+.riga { width: 19em } .righe { width: 24em; resize: vertical } .due { display: grid; gap: 4px; font: 500 .88rem var(--f-ui); color: var(--muted) } .due :is(.riga, .righe) { width: 14em }
+.matrice { display: flex; align-items: center; gap: 8px; max-width: 100%; overflow-x: auto; padding: 3px } .griglia { display: grid; gap: 5px; padding: 5px 9px; border: 2px solid var(--muted); border-top-color: transparent; border-bottom-color: transparent; border-radius: 14px }
+.griglia input { padding: .4em .2em; text-align: center; width: 100% }
+.opz { display: block; width: 100%; text-align: left; font: 400 1.02rem/1.45 var(--f-text); background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 9px; padding: .65em .9em; cursor: pointer }
+.opz:not(:disabled):hover { border-color: #4a607f } .opz.scelta { border-color: var(--dato); background: color-mix(in srgb, var(--dato) 16%, var(--bg)) }
+.opz.sbagliata { border-color: var(--errore); background: color-mix(in srgb, var(--errore) 14%, var(--bg)) } .opz.giusta { border-color: var(--stima); background: color-mix(in srgb, var(--stima) 18%, var(--bg)) }
+.esito { min-height: 1.5em; margin: .6em 0; font: 500 .96rem/1.45 var(--f-ui) } .esito.bene { color: #4fcaa6 } .esito.male { color: #f0918c }
+.aiuti p { border: 1px solid var(--line); border-radius: 9px; padding: .6em .9em; margin: .5em 0; background: color-mix(in srgb, var(--dato) 8%, transparent) }
+.soluzione { background: color-mix(in srgb, var(--stima) 8%, transparent); border: 1px solid color-mix(in srgb, var(--stima) 34%, transparent); border-radius: 10px; padding: .8em 1em } .soluzione .tag { color: #4fcaa6 } .soluzione p { margin: .4em 0 }
+.piede { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 22px; font: 500 .95rem var(--f-ui); color: var(--muted) } .piede span { flex: 1 1 16em }
+.tempo { position: sticky; top: 0; z-index: 3; background: var(--bg); padding: .5em 0; margin: 0; font: 600 1.25rem var(--f-ui); font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--line) }
+@media (max-width: 760px) { body { font-size: 16px } .apertura { grid-template-columns: minmax(0, 1fr); gap: 20px } .episodi:not(.corti) a { grid-template-columns: minmax(0, 1fr) } .prova { grid-template-columns: minmax(0, 1fr) } .riga, .righe { width: 100% } .due { width: 100% } .due :is(.riga, .righe) { width: 100% } .griglia { grid-auto-columns: 3.2em } }
+.catena { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 5px; margin: .7em 0 } .catena > span { max-width: 100%; overflow-x: auto; overflow-y: hidden }
+.catena.larga { gap: 8px 22px }

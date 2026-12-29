@@ -1,0 +1,166 @@
+/* Esercitazioni di Geometria: correzione, aiuti, allenamento adattivo, simulazione. */
+(() => {
+  const { val, txt, fr, vettore, vettori, equazione, rg, ker, uguali, zero, dot, ugM, risolvi, app, VAR } = G, ab = Math.abs;
+  const GRUPPI = [], LISTA = [];
+  window.GRUPPO = (g, es) => { GRUPPI.push(g); es.forEach(e => { e.gruppo = g; LISTA.push(e); }); };
+  const crea = (es, seme) => { const g = es.genera(G.caso(seme)); g.es = es; g.seme = seme; return g; };
+  const no = msg => ({ ok: false, msg }), si = { ok: true, msg: '' }, illeggibile = msg => ({ ok: false, nullo: true, msg });
+
+  /* ---------- correzione: r è ciò che è stato scritto ---------- */
+  const NIENTE = /^\s*(nessun[oaie]?|mai|vuoto|∅|-)\s*$/i;
+  function leggiVettori(t, n) {
+    const V = vettori(t || ''); if (!V.length) return { e: 'Scrivi almeno un vettore, uno per riga: (1, 0, 2).' }; if (V.some(v => !v)) return { e: 'Non riesco a leggere un vettore. Scrivine uno per riga, per esempio (1, 0, 2) oppure 1/√2 (1, 1, 0).' };
+    if (V.some(v => v.length !== n)) return { e: `Ogni vettore deve avere ${n} componenti.` }; return { V };
+  }
+  const CORREGGI = {
+    num(q, r) {
+      const x = val(r.v || ''); if (!isFinite(x)) return illeggibile('Scrivi un numero: 3, -5/2, √6/3 oppure sqrt(6)/3.');
+      const d = ab(x - q.valore); if (d < 1e-6) return si; if (/[.,]\d/.test(r.v) && d <= .006 * Math.max(1, ab(q.valore))) return { ok: true, msg: `Giusto. All’esame scrivilo esatto: \\(${fr(q.valore)}\\).` };
+      const e = (q.errori || []).find(e => ab(e.v - x) < 1e-6 && ab(e.v - q.valore) > 1e-6); return no(e ? e.msg : ab(x + q.valore) < 1e-6 ? 'Controlla il segno.' : 'Non è questo valore.');
+    },
+    insieme(q, r) { /* numeri separati da virgola; q.molt: contano le ripetizioni */
+      const t = (r.v || '').replace(/[{}]/g, '').replace(/[a-zλαμ]\s*=\s*/gi, ''); let x = []; if (!NIENTE.test(t)) { x = t.split(/[,;]|\s+e\s+/).filter(s => s.trim()).map(s => val(s)); if (!x.length || x.some(v => !isFinite(v))) return illeggibile('Scrivi i valori separati da virgola, per esempio 2, -1/2. Se non ce ne sono scrivi: nessuno.'); }
+      const o = a => [...a].sort((p, s) => p - s), un = a => o(a).filter((v, i, L) => !i || ab(v - L[i - 1]) > 1e-6), Q = q.valori;
+      if (q.molt ? uguali(o(x), o(Q)) : uguali(un(x), un(Q))) return si;
+      if (q.molt && uguali(un(x), un(Q))) return no('I valori sono giusti, ma ripeti ciascuno tante volte quanto la sua molteplicità.');
+      const e = (q.errori || []).find(e => uguali(un(x), un(e.v)) && !uguali(un(e.v), un(Q))); if (e) return no(e.msg);
+      if (!Q.length) return no('Controlla: qualcuno di questi valori non soddisfa la condizione.'); const dentro = x.filter(v => Q.some(w => ab(v - w) < 1e-6)).length;
+      return no(dentro === x.length && x.length ? 'Quelli che hai scritto vanno bene, ma ne manca qualcuno.' : dentro ? 'Qualcuno è giusto, qualcuno no.' : 'Non sono questi i valori.');
+    },
+    mat(q, r) {
+      const M = (r.m || []).map(A => A.map(R => R.map(s => val(s)))); if (!M.length || M.flat(2).some(x => !isFinite(x))) return illeggibile('Riempi tutte le caselle con numeri: 3, -1/2, √2/2.');
+      if (q.controlla) return q.controlla(...M) || si;
+      for (let k = 0; k < M.length; k++) { const V = q.campi[k].valore; if (ugM(M[k], V)) continue; const n = q.campi.length > 1 ? ` in \\(${q.campi[k].nome}\\)` : ''; if (V.length === V[0].length && V.length > 1 && ugM(M[k], G.T(V))) return no(`Hai scritto la trasposta${n}: le immagini vanno in colonna.`); const e = (q.errori || []).find(e => ugM(M[k], e.v)); if (e) return no(e.msg); const c = M[k].flat().filter((x, i) => ab(x - V.flat()[i]) > 1e-6).length; return no(c === 1 ? `C’è una sola casella sbagliata${n}.` : `Ci sono ${c} caselle sbagliate${n}.`); }
+      return si;
+    },
+    base(q, r) { /* una base qualsiasi di span(q.di); orto 1: ortogonale, 2: ortonormale */
+      const { V, e } = leggiVettori(r.v, q.n); if (e) return illeggibile(e); const d = rg(q.di), a = rg(V);
+      const fuori = V.findIndex(v => rg([...q.di, v]) > d); if (fuori >= 0) return no(`Il vettore ${fuori + 1} non appartiene al sottospazio${q.verifica ? ': ' + q.verifica : '.'}`);
+      if (a < V.length) return no('Stanno nel sottospazio, ma sono linearmente dipendenti.'); if (a < d) return no('Vettori giusti e indipendenti, ma non bastano a generare tutto il sottospazio.');
+      if (q.contiene && !V.some(v => uguali(v, q.contiene))) return no('È una base, ma manca il vettore richiesto.');
+      if (q.doppia && V.some((v, i) => V.some((w, j) => j < i && ab(dot(v, app(q.doppia, w))) > 1e-5))) return no('È una base, ma non è ortogonale per g: controlla vᵀAw per ogni coppia.');
+      if (q.orto) { for (let i = 0; i < V.length; i++) for (let j = 0; j < i; j++) if (ab(dot(V[i], V[j])) > 1e-5) return no(`È una base, ma i vettori ${j + 1} e ${i + 1} non sono ortogonali.`); if (q.orto === 2 && V.some(v => ab(dot(v, v) - 1) > 1e-5)) return no('I vettori sono ortogonali: manca solo da dividerli per la loro norma.'); }
+      return si;
+    },
+    vett(q, r) {
+      const { V, e } = leggiVettori(r.v, q.n || q.valore.length); if (e) return illeggibile(e); if (V.length > 1) return illeggibile('Qui serve un solo vettore.'); const v = V[0]; if (q.controlla) return q.controlla(v) || si;
+      if (uguali(v, q.valore)) return si; if (q.scala) return v.every(zero) ? no('Il vettore nullo non va bene.') : rg([v, q.valore]) === 1 ? si : no('La direzione non è questa.');
+      const er = (q.errori || []).find(e => uguali(e.v, v)); return no(er ? er.msg : uguali(v, q.valore.map(x => -x)) ? 'Controlla il segno.' : 'Non è questo vettore.');
+    },
+    eq(q, r) { /* equazioni equivalenti: stesso insieme di soluzioni */
+      const V = q.vars || VAR[q.di[0].length - 1], L = (r.v || '').split(/\n|;/).map(s => s.trim()).filter(Boolean); if (!L.length) return illeggibile('Scrivi un’equazione per riga, per esempio 2x - y + z = 3.');
+      const E = L.map(s => equazione(s, V)); if (E.some(x => !x)) return illeggibile(`Non riesco a leggere un’equazione. Usa ${V.join(', ')} e scrivi per esempio 2x - y = 3.`);
+      const A = E.map(x => x.slice(0, -1)), D = q.di, B = D.map(x => x.slice(0, -1)), ra = rg(A), rb = rg(B), t = rg([...E, ...D]); if (rg(E) > ra) return no('Il tuo sistema è impossibile: non ha soluzioni.');
+      if (t === rb && ra === rb) return si; if (rg([...A, ...B]) === rb && ra === rb) return no('I coefficienti vanno bene, ma il termine noto no: controlla il passaggio per il punto.');
+      if (t === rb && ra < rb) return no('Equazioni giuste, ma non bastano: descrivono un insieme più grande.'); return no('Non descrivono questo insieme: prova a sostituire un punto (o un generatore).');
+    },
+    aff(q, r) { /* punto + giacitura */
+      const { V, e } = leggiVettori(r.p, q.P.length), n = q.P.length; if (e || V.length > 1) return illeggibile('Punto: ' + (e || 'scrivine uno solo.')); const D = leggiVettori(r.d, n); if (D.e) return illeggibile('Direzione: ' + D.e);
+      const k = rg(q.dir), ok = rg([...q.dir, G.som(V[0], q.P, -1)]) === k; if (rg([...q.dir, ...D.V]) > k) return no(ok ? 'Il punto va bene, la direzione no.' : 'La direzione non è giusta.'); if (rg(D.V) < k) return no('Mancano direzioni: la giacitura ha dimensione più grande.'); return ok ? si : no('La direzione va bene, ma il punto non appartiene all’insieme.');
+    },
+    scelta(q, r) { if (r.i == null) return illeggibile('Scegli una risposta.'); const o = q.opzioni[r.i]; return o.ok ? si : no(o.msg || 'No.'); }
+  };
+  const giudica = (q, r) => CORREGGI[q.tipo](q, r), tv = v => `(${v.map(txt).join(', ')})`;
+  /* la risposta giusta, scritta come la scriverebbe lo studente: serve alle prove automatiche */
+  const esempio = q => q.esempio || ({ num: () => ({ v: txt(q.valore) }), insieme: () => ({ v: q.valori.length ? q.valori.map(txt).join(', ') : 'nessuno' }), mat: () => ({ m: q.campi.map(c => c.valore.map(R => R.map(txt))) }), base: () => ({ v: q.di.map(tv).join('\n') }), vett: () => ({ v: tv(q.valore) }),
+    eq: () => ({ v: q.di.map(c => c.slice(0, -1).map((x, i) => `${x < 0 ? '-' : '+'}${txt(ab(x))}${(q.vars || VAR[c.length - 1])[i]}`).join('') + '=' + txt(c[c.length - 1])).join('\n') }), aff: () => ({ p: tv(q.P), d: q.dir.map(tv).join('\n') }), scelta: () => ({ i: q.opzioni.findIndex(o => o.ok) }) })[q.tipo]();
+  window.PROVA = { GRUPPI, LISTA, crea, giudica, esempio };
+  if (typeof document === 'undefined' || !document.getElementById) return;
+
+  /* ---------- progressi ---------- */
+  const CH = 'geometria-esercizi-v1'; let D = { es: {}, sim: [], fatti: 0 }; try { D = { ...D, ...JSON.parse(localStorage.getItem(CH) || '{}') }; } catch (e) { }
+  const salva = () => { try { localStorage.setItem(CH, JSON.stringify(D)); } catch (e) { } };
+  const registra = (id, voto) => { const s = D.es[id] || (D.es[id] = { g: 0, n: 0 }); s.n++; s.t = Date.now(); s.g = voto >= .95 ? Math.min(3, s.g + 1) : voto >= .6 ? s.g : Math.max(0, s.g - 1); s.ko = voto < .6; D.fatti++; salva(); };
+  const grado = id => (D.es[id] || {}).g || 0, padr = L => L.length ? L.reduce((s, e) => s + grado(e.id) / 3, 0) / L.length : 0, del = g => LISTA.filter(e => e.gruppo === g);
+  const totale = () => { const p = GRUPPI.reduce((s, g) => s + g.peso, 0); return GRUPPI.reduce((s, g) => s + g.peso * padr(del(g)), 0) / p; };
+  let ultimi = [];
+  function prossimo(g) { /* più peso a: argomenti frequenti all'esame, esercizi sbagliati, poco padroneggiati; prima i facili */
+    let L = LISTA.filter(e => !g || e.gruppo === g); const M = L.filter(e => !ultimi.includes(e.id)); if (M.length) L = M;
+    const p = e => { const s = D.es[e.id], q = del(e.gruppo); let w = (g ? 1 : e.gruppo.peso / Math.sqrt(q.length)) * [8, 5, 2.5, .6][grado(e.id)]; if (s && s.ko) w *= 2.5; if (e.livello === 3 && padr(q.filter(x => x.livello < 3)) < .3) w *= .25; if (s && Date.now() - s.t < 6e5) w *= .3; return w; };
+    const W = L.map(p); let x = Math.random() * W.reduce((a, b) => a + b, 0); const e = L[W.findIndex(w => (x -= w) <= 0)] || L[0]; ultimi = [...ultimi, e.id].slice(-3); return e;
+  }
+
+  /* ---------- pagina ---------- */
+  const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; }, R = () => { const m = document.getElementById('ese'); m.innerHTML = ''; return m; };
+  const adatta = e => e.querySelectorAll('mjx-container[display="true"], .catena > span').forEach(m => { m.style.fontSize = ''; const l = m.clientWidth, w = m.scrollWidth; if (l && w > l + 1) m.style.fontSize = Math.max(62, Math.floor(97 * l / w)) + '%'; });
+  let coda = window.MJ_PRONTO || Promise.resolve(); const comp = e => coda = coda.then(() => window.MathJax && MathJax.typesetPromise && MathJax.typesetPromise([e])).catch(x => console.error(x)).then(() => adatta(e));
+  const seme = () => 1 + Math.floor(Math.random() * 2e9), puls = (t, c, f) => { const b = el('button', 'btn ' + (c || ''), t); b.type = 'button'; b.onclick = f; return b; };
+  const SUGG = { num: 'Un numero esatto: 3/2, √6/3 oppure sqrt(6)/3.', insieme: 'Valori separati da virgola; se non ce ne sono scrivi: nessuno.', base: 'Un vettore per riga: (1, 0, 2). Va bene qualunque base.', vett: 'Per esempio (1, 0, -1/2).', eq: 'Un’equazione per riga: 2x - y + z = 3. Vanno bene tutte le forme equivalenti.', mat: 'Con Invio passi alla casella dopo. Vanno bene 1/2 e √2.', aff: 'Va bene qualunque punto e qualunque multiplo della direzione.' };
+
+  /* le uguaglianze lunghe tra matrici vanno a capo da sole: si spezzano agli = e alle frecce fuori da parentesi e ambienti */
+  const spezza = h => h.replace(/\\\[([\s\S]*?)\\\]/g, (tutto, f) => {
+    if ((f.match(/\\begin/g) || []).length < 2 && !/\\quad|\\Rightarrow/.test(f) || /aligned/.test(f)) return tutto; const soloQuad = !/\\begin/.test(f); const P = []; let d = 0, a = 0, i = 0; const taglia = () => { if (f.slice(a, i).trim()) P.push(f.slice(a, i)); a = i; };
+    while (i < f.length) { const r = f.slice(i); let m; if (m = /^\\(begin|left)(?![a-z])/.exec(r)) { d++; i += m[0].length; } else if (m = /^\\(end|right)(?![a-z])/.exec(r)) { d--; i += m[0].length; } else if (f[i] === '{') { d++; i++; } else if (f[i] === '}') { d--; i++; } else if (!d && !soloQuad && (m = /^(=|\\longrightarrow|\\xrightarrow|\\Rightarrow)/.exec(r))) { taglia(); i += m[0].length; } else if (!d && (m = /^\\q?quad/.exec(r))) { taglia(); i += m[0].length; a = i; } else if (m = /^\\[a-zA-Z]+/.exec(r)) i += m[0].length; else i++; }
+    taglia(); return P.length < 2 ? tutto : `<div class="catena${soloQuad ? ' larga' : ''}">${P.map(x => `<span>\\(\\displaystyle{}${x}\\)</span>`).join('')}</div>`; });
+
+  function domanda(q, n, tot, esito, sim, prima) {
+    const b = el('section', 'quesito', `<p>${tot > 1 ? `<b>${String.fromCharCode(96 + n)})</b> ` : ''}${q.chiedi}</p>`), f = el('form', 'risposta'), r = prima ? JSON.parse(JSON.stringify(prima)) : {}; let chiusa = false, tent = 0, nAiuti = 0; f.noValidate = true; b.appendChild(f);
+    const att = (i, lab) => { i.autocomplete = 'off'; i.spellcheck = false; i.setAttribute('autocapitalize', 'off'); i.setAttribute('autocorrect', 'off'); i.setAttribute('aria-label', lab); };
+    const campo = (k, lab, righe) => { const i = el(righe ? 'textarea' : 'input', righe ? 'righe' : 'riga'); if (righe) i.rows = righe; else i.type = 'text'; att(i, lab); i.value = r[k] || ''; i.oninput = () => { r[k] = i.value; }; return i; };
+    if (q.tipo === 'scelta') q.opzioni.forEach((o, i) => { const c = puls(o.t, '', () => { if (chiusa) return; r.i = i; f.querySelectorAll('.opz').forEach((x, j) => x.classList.toggle('scelta', j === i)); if (!sim) verifica(); }); c.className = 'opz' + (r.i === i ? ' scelta' : ''); f.appendChild(c); });
+    else if (q.tipo === 'mat') { r.m = r.m || q.campi.map(c => Array.from({ length: c.r }, () => Array(c.c).fill(''))); const tutte = []; q.campi.forEach((c, k) => { const w = el('div', 'matrice', `<span>\\(${c.nome}=\\)</span>`), g = el('div', 'griglia'); g.style.gridTemplateColumns = `repeat(${c.c}, 3.6em)`; for (let i = 0; i < c.r; i++) for (let j = 0; j < c.c; j++) { const x = el('input'); x.type = 'text'; att(x, `riga ${i + 1}, colonna ${j + 1}`); x.value = r.m[k][i][j]; x.oninput = () => { r.m[k][i][j] = x.value; }; x.onkeydown = e => { const p = tutte.indexOf(x), va = d => { const y = tutte[p + d]; if (y) { e.preventDefault(); y.focus(); y.select(); } }; if (e.key === 'Enter' && p < tutte.length - 1) va(1); else if (e.key === 'ArrowDown' && i < c.r - 1) va(c.c); else if (e.key === 'ArrowUp' && i) va(-c.c); }; tutte.push(x); g.appendChild(x); } w.appendChild(g); f.appendChild(w); }); }
+    else if (q.tipo === 'aff') { [['p', 'Punto', 0], ['d', 'Direzione', q.dir.length > 1 ? 2 : 0]].forEach(([k, t, n]) => { const l = el('label', 'due', t); l.appendChild(campo(k, t, n)); f.appendChild(l); }); }
+    else f.appendChild(campo('v', 'Risposta', q.tipo === 'base' ? 3 : q.tipo === 'eq' ? Math.max(1, Math.min(3, q.di.length)) : 0));
+    if (SUGG[q.tipo]) b.appendChild(el('p', 'small', q.nota || SUGG[q.tipo]));
+    const msg = el('p', 'esito'), aiu = el('div', 'aiuti'), sol = el('div', 'soluzione', `<span class="tag">Soluzione</span>${spezza(q.soluzione)}`), bot = el('div', 'bottoni'); msg.setAttribute('role', 'status'); sol.hidden = true;
+    const dici = (t, c) => { msg.className = 'esito ' + c; msg.innerHTML = t; comp(msg); };
+    const chiudi = v => { chiusa = true; f.querySelectorAll('input,textarea,button').forEach(x => x.disabled = true); if (q.tipo === 'scelta') f.querySelectorAll('.opz').forEach((x, i) => { if (q.opzioni[i].ok) x.classList.add('giusta'); }); sol.hidden = false; adatta(sol); bot.remove(); esito(v); };
+    function verifica() {
+      if (chiusa) return; const g = giudica(q, r); if (g.nullo) return dici(g.msg, ''); tent++;
+      if (g.ok) { dici(g.msg || (tent === 1 && !nAiuti ? 'Giusto.' : 'Giusto, adesso.'), 'bene'); return chiudi(Math.max(.4, 1 - .3 * (tent - 1) - .2 * nAiuti)); }
+      if (q.tipo === 'scelta') { f.querySelectorAll('.opz')[r.i].classList.add('sbagliata'); dici(g.msg, 'male'); if (q.opzioni.length === 2) return chiudi(0); return; } dici(g.msg, 'male');
+    }
+    f.onsubmit = e => { e.preventDefault(); if (!sim) verifica(); };
+    if (!sim) {
+      if (q.tipo !== 'scelta') bot.appendChild(puls('Controlla', 'primary', verifica));
+      if (q.aiuti && q.aiuti.length) { const a = puls('Aiuto', '', () => { const p = el('p', '', q.aiuti[nAiuti++]); aiu.appendChild(p); comp(p); if (nAiuti >= q.aiuti.length) a.remove(); else a.textContent = 'Un altro aiuto'; }); bot.appendChild(a); }
+      bot.appendChild(puls('Mostra la soluzione', '', () => { dici('Rifallo da capo su carta fra qualche esercizio.', ''); chiudi(0); }));
+    }
+    b.append(bot, aiu, msg, sol); b.stato = () => JSON.parse(JSON.stringify(r)); b.vuota = () => q.tipo === 'scelta' ? r.i == null : q.tipo === 'mat' ? r.m.flat(2).every(x => !x.trim()) : q.tipo === 'aff' ? !(r.p || '').trim() && !(r.d || '').trim() : !(r.v || '').trim();
+    b.consegna = () => { const v = b.vuota(), g = v ? { ok: false } : giudica(q, r); if (q.tipo === 'scelta' && !v && !g.ok) f.querySelectorAll('.opz')[r.i].classList.add('sbagliata'); dici(g.ok ? 'Giusto.' : v ? 'Non hai risposto.' : g.msg, g.ok ? 'bene' : 'male'); chiudi(+g.ok); return +g.ok; }; return b;
+  }
+  function scheda(g, fine, sim, prima) {
+    const c = el('article', 'esercizio', `<div class="consegna">${spezza(g.testo)}</div>`), voti = []; g.domande.forEach((q, i) => { const d = domanda(q, i + 1, g.domande.length, v => { voti.push(v); if (voti.length === g.domande.length && fine) fine(voti.reduce((a, b) => a + b, 0) / voti.length); }, sim, prima && prima[i]); c.appendChild(d); }); return c;
+  }
+  const testata = (t, dietro) => `<p class="sopra"><a href="#">Inizio</a>${dietro || ''}</p><h1>${t}</h1>`, pallini = n => `<span class="gradi" aria-label="${n} su 3">${[1, 2, 3].map(k => `<i class="${k <= n ? 'si' : ''}"></i>`).join('')}</span>`, LIV = ['', 'base', 'medio', 'da esame'];
+
+  function gruppo(id) {
+    const g = GRUPPI.find(x => x.id === id), L = del(g), e = R(); e.innerHTML = testata(g.titolo) + `<p>${g.testo}</p><p class="bottoni"><a class="btn primary grande" href="#allena-${id}">Allenati su questo argomento</a></p><h2>Come si fanno</h2>${g.ricette.map(([t, h]) => `<details><summary>${t}</summary><div>${spezza(h)}</div></details>`).join('')}<p class="small">Negli appunti: ${g.cap}.</p><h2>Gli esercizi</h2><ol class="episodi corti">${L.map(x => `<li><a href="#e-${x.id}"><span></span><div><h3>${x.titolo}</h3><p>${LIV[x.livello]}${x.come ? ' · come ' + x.come : ''}</p></div>${pallini(grado(x.id))}</a></li>`).join('')}</ol>`; e.querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => adatta(d))); comp(e);
+  }
+  function allena(scegli, dietro) {
+    const e = R(), es = scegli(), g = crea(es, seme()); e.innerHTML = testata(es.titolo, ` · <a href="#g-${es.gruppo.id}">${es.gruppo.titolo}</a> · ${LIV[es.livello]}`);
+    const c = scheda(g, voto => { registra(es.id, voto); piede.querySelector('span').textContent = voto >= .95 ? (grado(es.id) >= 3 ? 'Tre su tre: questo lo sai fare.' : 'Bene. Ripetilo ancora con altri numeri, più avanti.') : voto >= .6 ? 'Quasi: rileggi il punto in cui hai sbagliato.' : 'Da rifare: tornerà presto.'; av.className = 'btn primary grande'; av.textContent = 'Prossimo esercizio'; });
+    const av = puls('Salta', '', () => { allena(scegli, dietro); scrollTo(0, 0); }), piede = el('div', 'piede', '<span>Fallo prima su carta, con i passaggi: all’esame contano quelli.</span>'); piede.append(puls('Stesso esercizio, altri numeri', '', () => { allena(() => es, dietro); scrollTo(0, 0); }), av); e.append(c, piede); comp(e);
+  }
+
+  /* ---------- simulazione: salvata a ogni risposta ---------- */
+  const PROVE = { appello: { nome: 'Appello completo', min: 120, posti: [1, 2, 3, 4], testo: 'Quattro esercizi: sottospazi e sistemi, applicazioni lineari, autovalori o prodotto scalare, geometria affine o coniche.' }, parziale: { nome: 'Secondo parziale', min: 65, posti: [3, 4], testo: 'Due esercizi: autovalori o prodotto scalare, geometria affine o coniche.' } };
+  function simula() {
+    if (D.corso && !D.corso.es.every(x => LISTA.some(y => y.id === x[0]))) delete D.corso; const c = D.corso, e = R();
+    e.innerHTML = testata('Simulazione') + (c ? `<p>Hai una simulazione in corso (${PROVE[c.tipo].nome.toLowerCase()}). Le risposte sono salvate.</p><p class="bottoni"><button class="btn primary grande" id="riprendi">Riprendi</button><button class="btn" id="butta">Buttala via</button></p>` : `<p>Foglio, penna e niente appunti. Le correzioni arrivano solo alla consegna, e le risposte si salvano da sole.</p>${Object.entries(PROVE).map(([k, p]) => `<div class="prova"><div><h2>${p.nome}</h2><p>${p.testo}</p></div><button class="btn primary grande" data-p="${k}">Comincia (${p.min} min)</button></div>`).join('')}<div class="box att"><span class="tag">Che cosa manca</span><p>Le domande di teoria: per quelle usa l’app delle flashcard. Per questo il tempo è più corto di quello vero (2 h 30 per l’appello, 90 minuti per il parziale). Il voto guarda solo i risultati, mentre all’esame contano anche i passaggi: prendilo come indicazione.</p></div>`) + (D.sim.length ? `<h2>Le tue simulazioni</h2><ul>${D.sim.slice(-8).reverse().map(s => `<li>${s.data}, ${s.nome.toLowerCase()}: <b>${s.voto}/30</b></li>`).join('')}</ul>` : '');
+    if (c) { document.getElementById('riprendi').onclick = () => prova(); document.getElementById('butta').onclick = () => { delete D.corso; salva(); simula(); }; }
+    e.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const p = PROVE[b.dataset.p]; D.corso = { tipo: b.dataset.p, fine: Date.now() + p.min * 6e4, es: p.posti.map(n => { const L = LISTA.filter(x => x.sim === n); return [L[Math.floor(Math.random() * L.length)].id, seme()]; }), r: [] }; salva(); prova(); });
+  }
+  let orologio;
+  function prova() {
+    const S = D.corso, e = R(), P = PROVE[S.tipo]; e.innerHTML = `<p class="tempo" id="tempo"></p><h1>${P.nome}</h1>`; scrollTo(0, 0);
+    const B = S.es.map(([id, sm], i) => { const es = LISTA.find(x => x.id === id), c = scheda(crea(es, sm), null, true, S.r[i]); e.append(el('h2', '', `Esercizio ${i + 1}`), c); return { es, q: [...c.querySelectorAll('.quesito')] }; }), ricorda = () => { if (D.corso === S) { S.r = B.map(x => x.q.map(y => y.stato())); salva(); } }; e.oninput = ricorda; e.onclick = ricorda;
+    const out = el('div', 'piede'), b = puls('Consegna', 'primary grande', () => { const v = B.flatMap(x => x.q).filter(x => x.vuota()).length; if (v && !b.dataset.ok) { b.dataset.ok = 1; b.textContent = `${v === 1 ? 'Manca una risposta' : `Mancano ${v} risposte`}: consegna lo stesso`; return; } consegna(); });
+    const consegna = () => { clearInterval(orologio); if (D.corso !== S) return; delete D.corso; const v = B.map(x => x.q.reduce((s, y) => s + y.consegna(), 0) / x.q.length); B.forEach((x, i) => registra(x.es.id, v[i])); const voto = Math.round(30 * v.reduce((a, c) => a + c, 0) / v.length); D.sim.push({ data: new Date().toLocaleDateString('it-IT'), nome: P.nome, voto }); salva(); b.remove(); out.innerHTML = '<a class="btn" href="#">Torna all’inizio</a>'; document.getElementById('tempo').textContent = 'Consegnato'; const h = el('div', 'box ricorda', `<span class="tag">Risultato: ${voto}/30</span><p>${v.map((x, i) => `Esercizio ${i + 1} (${B[i].es.titolo.toLowerCase()}): ${Math.round(x * 100)}%`).join('<br>')}</p><p>Qui sotto trovi la correzione di ogni domanda.</p>`); e.querySelector('h1').after(h); scrollTo(0, 0); };
+    out.appendChild(b); e.appendChild(out); clearInterval(orologio); const tic = () => { const t = document.getElementById('tempo'); if (!t || D.corso !== S) return clearInterval(orologio); const s = Math.max(0, Math.round((S.fine - Date.now()) / 1000)); t.textContent = `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; if (!s) consegna(); }; orologio = setInterval(tic, 1000); comp(e); tic();
+  }
+
+  /* ---------- inizio ---------- */
+  function inizio() {
+    const p = Math.round(totale() * 100); document.getElementById('percento').innerHTML = `<strong>${p}%</strong> della preparazione sugli esercizi${D.fatti ? `, ${D.fatti === 1 ? 'un esercizio fatto' : D.fatti + ' esercizi fatti'}` : ''}`;
+    document.getElementById('gruppi').innerHTML = GRUPPI.map(g => { const L = del(g), q = padr(L), n = L.filter(e => grado(e.id) >= 3).length; return `<li><a href="#g-${g.id}"><div><h3>${g.titolo}</h3><p>${g.testo}</p></div><div class="lato">${n} di ${L.length} sicuri<div class="barra"><i style="width:${Math.round(q * 100)}%"></i></div></div></a></li>`; }).join('');
+    document.getElementById('sim').textContent = D.corso ? 'Riprendi la simulazione' : 'Simula l’esame';
+  }
+  document.getElementById('esporta').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(D)], { type: 'application/json' })); a.download = 'progressi-geometria.json'; a.click(); };
+  document.getElementById('importa').onchange = async e => { const s = document.getElementById('avviso'); try { const x = JSON.parse(await e.target.files[0].text()); if (!x || typeof x.es !== 'object' || !Array.isArray(x.sim)) throw 0; D = { es: {}, sim: [], fatti: 0, ...x }; salva(); inizio(); s.textContent = 'Progressi caricati.'; } catch (x) { s.textContent = 'Questo file non contiene i progressi del sito.'; } };
+  function vai() {
+    clearInterval(orologio); const h = decodeURIComponent(location.hash.slice(1)), casa = document.getElementById('casa'), ese = document.getElementById('ese'), m = /^(g|e|allena)-(.+)$/.exec(h), es = m && LISTA.find(x => x.id === m[2]), g = m && GRUPPI.find(x => x.id === m[2]); ese.oninput = ese.onclick = null; const dentro = h === 'allena' || h === 'simulazione' || (m && (m[1] === 'e' ? es : g)); casa.hidden = !!dentro; ese.hidden = !dentro; scrollTo(0, 0);
+    if (!dentro) return inizio(); if (h === 'simulazione') return simula(); if (h === 'allena') return allena(() => prossimo()); if (m[1] === 'e') return allena(() => es); if (m[1] === 'g') return gruppo(g.id); allena(() => prossimo(g));
+  }
+  addEventListener('hashchange', vai); addEventListener('resize', () => adatta(document.getElementById('ese'))); addEventListener('DOMContentLoaded', vai);
+})();
