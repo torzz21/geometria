@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Esercizi di Geometria</title>
+<meta name="description" content="Esercizi di algebra lineare e geometria per l’appello, con numeri sempre nuovi, correzione e soluzioni.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Geometria">
+<link rel="icon" href="motore/icona-192.png">
+<link rel="apple-touch-icon" href="motore/apple-touch-icon.png">
+<script>
+  /* Installazione sul telefono e uso senza rete: solo quando la pagina è su un sito, non aperta come file */
+  if (location.protocol.startsWith('http')) {
+    const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.appendChild(l);
+    if (navigator.serviceWorker) navigator.serviceWorker.register('sw.js').catch(() => { });
+  }
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Space+Grotesk:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="motore/stile.css">
+<script>
+  window.MJ_PRONTO = new Promise(ok => {
+    window.MathJax = {
+      tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] }, svg: { fontCache: 'local', matchFontHeight: false }, options: { enableMenu: false },
+      startup: { typeset: false, ready() { MathJax.startup.defaultReady(); MathJax.startup.promise.then(ok); } }
+    };
+  });
+</script>
+</head>
+<body>
+<div id="casa">
+  <div class="apertura">
+    <div>
+      <h1>Esercizi di Geometria per l’appello</h1>
+      <p>Esercizi costruiti sul modello degli appelli dal 2024 al 2026, con numeri nuovi ogni volta. Scrivi il risultato in qualunque forma giusta: qualsiasi base, qualsiasi equazione equivalente.</p>
+      <p id="percento"></p>
+      <div class="bottoni"><a class="btn primary grande" href="#allena">Allenati</a><a class="btn" id="sim" href="#simulazione">Simula l’esame</a></div>
+    </div>
+    <canvas id="piano" aria-label="Animazione: una matrice deforma il piano, i due autovettori restano sulla loro retta"></canvas>
+  </div>
+  <h2>Gli argomenti</h2>
+  <ol class="episodi" id="gruppi"></ol>
+  <h2>I tuoi progressi</h2>
+  <p>Restano in questo browser. Per portarli su un altro dispositivo, salvali in un file e caricali là.</p>
+  <div class="bottoni"><button class="btn" id="esporta" type="button">Salva in un file</button><label class="btn">Carica da un file<input type="file" id="importa" accept="application/json,.json" hidden></label></div>
+  <p class="small" id="avviso" role="status"></p>
+  <p class="small">Per la teoria c’è l’app delle flashcard. Non ci sono Jordan, prodotto vettoriale come argomento a sé e quadriche, perché negli appelli recenti non escono quasi mai.</p>
+</div>
+<main id="ese" hidden></main>
+<script src="motore/algebra.js"></script>
+<script src="motore/esercizi.js"></script>
+<script src="esercizi/sistemi.js"></script>
+<script src="esercizi/spazi.js"></script>
+<script src="esercizi/lineari.js"></script>
+<script src="esercizi/autovalori.js"></script>
+<script src="esercizi/euclideo.js"></script>
+<script src="esercizi/affine.js"></script>
+<script src="esercizi/coniche.js"></script>
+<script src="motore/piano.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+</body>
+</html>
