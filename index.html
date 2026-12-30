@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Esercizi di Geometria</title>
-<meta name="description" content="Esercizi di algebra lineare e geometria per l’appello, con numeri sempre nuovi, correzione e soluzioni.">
+<title>Geometria per l’appello</title>
+<meta name="description" content="Lezioni animate ed esercizi di algebra lineare e geometria per l’appello.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0d1117">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,38 +21,63 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Space+Grotesk:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Space+Grotesk:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
 <link rel="stylesheet" href="motore/stile.css">
 <script>
   window.MJ_PRONTO = new Promise(ok => {
     window.MathJax = {
-      tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] }, svg: { fontCache: 'local', matchFontHeight: false }, options: { enableMenu: false },
-      startup: { typeset: false, ready() { MathJax.startup.defaultReady(); MathJax.startup.promise.then(ok); } }
+      tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], macros: {
+        dato: ['{\\color{##6DB1EE}{#1}}', 1], base: ['{\\color{##DBA535}{#1}}', 1], due: ['{\\color{##DD86CD}{#1}}', 1], ris: ['{\\color{##35C39B}{#1}}', 1], errore: ['{\\color{##EE7A75}{#1}}', 1],
+        R: '\\mathbb{R}', C: '\\mathbb{C}', K: '\\mathbb{K}', M: '\\mathcal{M}', E: '\\mathcal{E}', zero: '\\underline{0}', Ker: '\\mathrm{Ker}', Im: '\\mathrm{Im}', rg: '\\mathrm{rg}', id: '\\mathrm{id}', tr: '\\mathrm{tr}' } },
+      svg: { fontCache: 'local', matchFontHeight: false }, options: { enableMenu: false },
+      startup: { typeset: false, ready() { MathJax.startup.defaultReady(); MathJax.startup.promise.then(() => { document.body.classList.add('mj'); ok(); }); } }
     };
   });
+  window.MJ_PRONTO.then(() => window.onMathReady && window.onMathReady()); setTimeout(() => document.body && document.body.classList.add('mj'), 6000);
 </script>
 </head>
 <body>
 <div id="casa">
   <div class="apertura">
     <div>
-      <h1>Esercizi di Geometria per l’appello</h1>
-      <p>Esercizi costruiti sul modello degli appelli dal 2024 al 2026, con numeri nuovi ogni volta. Scrivi il risultato in qualunque forma giusta: qualsiasi base, qualsiasi equazione equivalente.</p>
+      <h1>Geometria per l’appello</h1>
+      <p>Lezioni animate da sfogliare un passo alla volta, con i colori che dicono sempre la stessa cosa. Poi gli esercizi sul modello degli appelli dal 2024 al 2026, con numeri nuovi ogni volta e la correzione.</p>
       <p id="percento"></p>
-      <div class="bottoni"><a class="btn primary grande" href="#allena">Allenati</a><a class="btn" id="sim" href="#simulazione">Simula l’esame</a></div>
+      <div class="bottoni"><a class="btn primary grande" id="riprendi" href="#">Comincia</a><a class="btn" href="#allena">Allenati</a><a class="btn" id="sim" href="#simulazione">Simula l’esame</a></div>
+      <p class="small" id="avviso" role="status"></p>
     </div>
     <canvas id="piano" aria-label="Animazione: una matrice deforma il piano, i due autovettori restano sulla loro retta"></canvas>
   </div>
-  <h2>Gli argomenti</h2>
+  <h2>Lezioni</h2>
+  <p>Si va avanti con <kbd>→</kbd> o <kbd>spazio</kbd> e indietro con <kbd>←</kbd>: l’animazione si riavvolge.</p>
+  <div id="lezioni"></div>
+  <h2>Esercizi</h2>
+  <p>Scrivi il risultato in qualunque forma giusta: qualsiasi base, qualsiasi equazione equivalente.</p>
   <ol class="episodi" id="gruppi"></ol>
   <h2>I tuoi progressi</h2>
   <p>Restano in questo browser. Per portarli su un altro dispositivo, salvali in un file e caricali là.</p>
   <div class="bottoni"><button class="btn" id="esporta" type="button">Salva in un file</button><label class="btn">Carica da un file<input type="file" id="importa" accept="application/json,.json" hidden></label></div>
-  <p class="small" id="avviso" role="status"></p>
-  <p class="small">Per la teoria c’è l’app delle flashcard. Non ci sono Jordan, prodotto vettoriale come argomento a sé e quadriche, perché negli appelli recenti non escono quasi mai.</p>
+  <p class="small">Non ci sono Jordan, quadriche e numeri complessi: negli appelli recenti non escono quasi mai.</p>
 </div>
 <main id="ese" hidden></main>
+<div id="app" hidden>
+  <header>
+    <div class="head-l"><span class="sopra"><a href="#">Inizio</a> · <span id="sopra"></span></span><h1 id="titolo"></h1></div>
+    <div class="head-r"><select id="menu" aria-label="Vai alla slide"></select><button class="btn" id="fs" type="button">Schermo intero</button></div>
+  </header>
+  <main>
+    <div id="stage"><canvas id="cv" aria-label="Animazione della slide"></canvas><div id="strato" aria-hidden="true"></div></div>
+    <aside id="panel" aria-live="polite" tabindex="-1"></aside>
+  </main>
+  <footer>
+    <button class="btn" id="prev" type="button">← Indietro</button>
+    <div class="prog"><span class="count" id="count"></span><div class="dots" id="dots"></div><div class="bar"><i id="riemp"></i></div><span class="keys"><kbd>→</kbd> avanti · <kbd>←</kbd> indietro</span></div>
+    <button class="btn primary" id="next" type="button">Avanti →</button>
+  </footer>
+</div>
 <script src="motore/algebra.js"></script>
+<script src="motore/elenco.js"></script>
+<script src="motore/lezioni.js"></script>
 <script src="motore/esercizi.js"></script>
 <script src="esercizi/sistemi.js"></script>
 <script src="esercizi/spazi.js"></script>
