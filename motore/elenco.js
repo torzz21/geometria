@@ -1,5 +1,5 @@
 /* Elenco delle lezioni. es: esercizio -> slide della lezione in cui si impara a farlo (id della slide). */
-window.PARTI = [['prima', 'Prima parte'], ['seconda', 'Seconda parte (è il programma del secondo parziale)'], ['fine', 'Per l’esame']];
+window.PARTI = [['prima', 'Prima parte'], ['seconda', 'Seconda parte (è il programma del secondo parziale)'], ['fine', 'Per l’esame'], ['extra', 'Extra (quest’anno pare che non ci siano)']];
 window.ELENCO = [
   { id: 'gauss', parte: 'prima', titolo: 'Sistemi lineari e metodo di Gauss', cap: 'capitoli 3–6', testo: 'Ridurre a scalini, contare le soluzioni, sistemi con un parametro.', es: { 'sis-parametro': 'parametro' } },
   { id: 'matrici', parte: 'prima', titolo: 'Matrici: prodotto, inversa, trasposta', cap: 'capitoli 7–9', testo: 'Che cosa vuol dire moltiplicare due matrici e quando si può tornare indietro.', es: { 'sis-inversa': 'esame' } },
@@ -14,7 +14,7 @@ window.ELENCO = [
   { id: 'euclideo', parte: 'seconda', titolo: 'Prodotto scalare, Gram–Schmidt, matrici ortogonali', cap: 'capitoli 29 e 31', testo: 'Lunghezze e angoli, basi ortonormali, proiezione ortogonale, isometrie.', es: { 'euc-gs': 'esercizio', 'euc-perp': 'scomponi', 'euc-proiezione': 'stessa', 'euc-matrice': 'matrice', 'euc-ortogonale': 'tre', 'euc-completa': 'completa' } },
   { id: 'spettrale', parte: 'seconda', titolo: 'Forme bilineari e teorema spettrale', cap: 'capitoli 30 e 32', testo: 'Matrici simmetriche, basi ortonormali di autovettori, segno di una forma.', es: { 'euc-spettrale': 'doppio', 'euc-simmetrica-parametro': 'parametro', 'euc-forma': 'forma3' } },
   { id: 'rette', parte: 'seconda', titolo: 'Rette, piani e distanze', cap: 'capitoli 33–35', testo: 'Equazioni e punti, posizione reciproca, distanza fra rette sghembe.', es: { 'aff-retta': 'retta', 'aff-piano': 'piano', 'aff-posizione': 'determinante', 'aff-punto-retta': 'puntoretta', 'aff-piano-parallelo': 'pianoparallelo', 'aff-proiezione': 'proiezione', 'aff-parametri': 'parametri', 'aff-asse': 'asse', 'aff-minima': 'minima' } },
-  { id: 'coniche', parte: 'seconda', titolo: 'Coniche', cap: 'capitolo 36', testo: 'Riconoscerle dalla matrice, ruotare e traslare fino alla forma canonica.', es: { 'con-tipo': 'tipo', 'con-canonica': 'canonica', 'con-parametro': 'parametro', 'con-degenere': 'degenere' } },
   { id: 'teoria', parte: 'fine', titolo: 'La teoria che chiedono', cap: 'tutti i capitoli', testo: 'Definizioni, enunciati e dimostrazioni da saper scrivere, una alla volta.', es: {} },
-  { id: 'compito', parte: 'fine', titolo: 'Un appello intero, svolto', cap: 'tutti i capitoli', testo: 'Quattro esercizi dall’inizio alla fine: che cosa scrivere sul foglio e come controllare.', es: {} }
+  { id: 'compito', parte: 'fine', titolo: 'Un appello intero, svolto', cap: 'tutti i capitoli', testo: 'Quattro esercizi dall’inizio alla fine: che cosa scrivere sul foglio e come controllare.', es: {} },
+  { id: 'coniche', parte: 'extra', titolo: 'Coniche', cap: 'capitolo 36', testo: 'Riconoscerle dalla matrice, ruotare e traslare fino alla forma canonica.', es: { 'con-tipo': 'tipo', 'con-canonica': 'canonica', 'con-parametro': 'parametro', 'con-degenere': 'degenere' } }
 ];
