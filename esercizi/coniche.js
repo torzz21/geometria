@@ -8,7 +8,7 @@
   const tipo = (B, A) => { const d = det(A), b = det(B), tr = B[0][0] + B[1][1]; return !zero(d) ? b > 0 ? tr * d < 0 ? 0 : 1 : b < 0 ? 2 : 3 : b > 0 ? 4 : b < 0 ? 5 : rg(A) === 2 ? 6 : 7; };
   const AB = (B, l, c) => t`\[A=${pm(M3(B, l, c))},\qquad B=${pm(B)}\]`, HT = 'Fuori dalla diagonale va metà del coefficiente: per xy, x e y.';
 
-  GRUPPO({ id: 'coniche', titolo: 'Coniche', peso: 10, cap: 'capitolo 36',
+  GRUPPO({ id: 'coniche', titolo: 'Coniche', peso: 10, fuori: true, cap: 'capitolo 36',
     testo: 'Riconoscere una conica, trovarne centro, assi e forma canonica, anche con un parametro.',
     ricette: [['Le due matrici', t`<p>\(f=a_{20}x^2+2a_{11}xy+a_{02}y^2+2a_{10}x+2a_{01}y+a_{00}\): \[A=\begin{pmatrix}a_{20}&a_{11}&a_{10}\\a_{11}&a_{02}&a_{01}\\a_{10}&a_{01}&a_{00}\end{pmatrix},\qquad B=\begin{pmatrix}a_{20}&a_{11}\\a_{11}&a_{02}\end{pmatrix}\] Fuori dalla diagonale va <b>metà</b> del coefficiente che leggi nell’equazione.</p>`],
       ['Classificazione', t`<p>Se \(\det A\ne0\):</p><ul><li>\(\det B\gt0\): ellisse, reale se \(\mathrm{tr}(B)\det(A)\lt0\), senza punti reali se \(\gt0\);</li><li>\(\det B\lt0\): iperbole;</li><li>\(\det B=0\): parabola.</li></ul><p>Se \(\det A=0\) è degenere: \(\det B\gt0\) un punto, \(\det B\lt0\) due rette incidenti, \(\det B=0\) due rette parallele (reali o complesse) se \(\mathrm{rg}(A)=2\), una retta doppia se \(\mathrm{rg}(A)=1\).</p>`],
