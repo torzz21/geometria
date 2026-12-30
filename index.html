@@ -41,9 +41,9 @@
   <div class="apertura">
     <div>
       <h1>Geometria per l’appello</h1>
-      <p>Lezioni animate da sfogliare un passo alla volta, con i colori che dicono sempre la stessa cosa. Poi gli esercizi sul modello degli appelli dal 2024 al 2026, con numeri nuovi ogni volta e la correzione.</p>
+      <p>Lezioni animate da sfogliare un passo alla volta, con i colori che dicono sempre la stessa cosa. Poi la teoria da scrivere e correggere, e gli esercizi con numeri nuovi ogni volta.</p>
       <p id="percento"></p>
-      <div class="bottoni"><a class="btn primary grande" id="riprendi" href="#">Comincia</a><a class="btn" href="#allena">Allenati</a><a class="btn" id="sim" href="#simulazione">Simula l’esame</a></div>
+      <div class="bottoni"><a class="btn primary grande" id="riprendi" href="#">Comincia</a><a class="btn" href="#allena">Allenati</a><a class="btn" href="#allena-teoria">Solo teoria</a><a class="btn" id="sim" href="#simulazione">Simula l’esame</a></div>
       <p class="small" id="avviso" role="status"></p>
     </div>
     <canvas id="piano" aria-label="Animazione: una matrice deforma il piano, i due autovettori restano sulla loro retta"></canvas>
@@ -51,9 +51,10 @@
   <h2>Lezioni</h2>
   <p>Si va avanti con <kbd>→</kbd> o <kbd>spazio</kbd> e indietro con <kbd>←</kbd>: l’animazione si riavvolge.</p>
   <div id="lezioni"></div>
-  <h2>Esercizi</h2>
-  <p>Scrivi il risultato in qualunque forma giusta: qualsiasi base, qualsiasi equazione equivalente.</p>
+  <h2>Teoria ed esercizi</h2>
+  <p>La teoria si scrive su carta e ci si corregge con una griglia. Negli esercizi va bene qualunque forma giusta del risultato: qualsiasi base, qualsiasi equazione equivalente.</p>
   <ol class="episodi" id="gruppi"></ol>
+  <div id="fuori"></div>
   <h2>I tuoi progressi</h2>
   <p>Restano in questo browser. Per portarli su un altro dispositivo, salvali in un file e caricali là.</p>
   <div class="bottoni"><button class="btn" id="esporta" type="button">Salva in un file</button><label class="btn">Carica da un file<input type="file" id="importa" accept="application/json,.json" hidden></label></div>
@@ -79,6 +80,7 @@
 <script src="motore/elenco.js"></script>
 <script src="motore/lezioni.js"></script>
 <script src="motore/esercizi.js"></script>
+<script src="esercizi/teoria.js"></script>
 <script src="esercizi/sistemi.js"></script>
 <script src="esercizi/spazi.js"></script>
 <script src="esercizi/lineari.js"></script>
