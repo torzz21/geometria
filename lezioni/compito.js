@@ -27,7 +27,8 @@
 /* 1 */ {
       id: 'testo', titolo: 'Il compito',
       html: String.raw`
-<p class="lead" data-s="0">Un compito completo, della forma di quelli recenti: quattro esercizi e tre domande di teoria, 2 ore e 30. Prima di andare avanti, provalo da solo con un foglio e l’orologio.</p>
+<p class="lead" data-s="0">Un compito completo, della forma di quelli <b>degli anni scorsi</b>: quattro esercizi e tre domande di teoria, 2 ore e 30. Prima di andare avanti, provalo da solo con un foglio e l’orologio.</p>
+<p data-s="0">Quest’anno pare che ci sia più teoria e niente coniche. Quindi salta il punto 4(d) e la domanda (c), e usa quel tempo per due domande in più prese dalla <a href="#g-teoria">teoria da scrivere</a>.</p>
 <div class="box def" data-s="0"><span class="tag">Esercizio 1</span>In \(\R^4\) siano \(\dato U=\langle(1,1,0,1),(0,1,1,2)\rangle\) e, per \(a\in\R\), \[\due{V_a}:\ \begin{cases}x-y+z=0\\y-z+t=0\\x+(a-1)z+t=0\end{cases}\] (a) Dimensione e base di \(V_a\) al variare di \(a\). (b) Equazioni cartesiane di \(U\). (c) Per \(a=1\), una base di \(U\cap V_1\). (d) Per quali \(a\) la somma \(U+V_a\) è diretta? È mai tutto \(\R^4\)?</div>
 <div class="box def" data-s="1"><span class="tag">Esercizio 2</span>\(f:\R^3\to\R^3\) è lineare e \[\begin{aligned}f(1,1,0)&=(2,1,3)\\f(0,1,1)&=(1,2,3)\\f(0,0,1)&=(0,1,1)\end{aligned}\] (a) Perché \(f\) esiste ed è unica? Scriverne la matrice \(A\) nella base canonica. (b) Basi di nucleo e immagine. (c) Per quali \(k\) il vettore \((1,2,k)\) ha controimmagine non vuota? Trovarla. (d) Matrice di \(f\) nella base \(B=\big((1,1,0),(0,1,1),(0,0,1)\big)\).</div>
 <div class="box def" data-s="2"><span class="tag">Esercizio 3</span>Per \(k\in\R\) sia \[S_k=\begin{pmatrix}1&2&0\\2&1&0\\k&k&3\end{pmatrix}\] (a) Autovalori e molteplicità algebriche. (b) Per quali \(k\) è diagonalizzabile? (c) Per \(k=0\), una base ortonormale di autovettori. (d) Segno della forma bilineare di matrice \(S_0\), e un vettore isotropo non nullo.</div>
@@ -51,7 +52,8 @@
 <p data-s="1"><b>I 5 minuti di lettura.</b> Accanto a ogni punto scrivi una parola sola, il metodo: “Gauss”, “colonne”, “Gram–Schmidt”, “normale”. Se non ti viene la parola, segna un punto interrogativo e vai avanti.</p>
 <p data-s="2"><b>L’ordine.</b> Parti dall’esercizio che sai fare meglio, non per forza dal primo. Qui l’esercizio 3 e la conica usano <b>la stessa matrice</b> \(${sm(B2)}\): farli uno dopo l’altro fa risparmiare un conto.</p>
 <p data-s="3"><b>La regola dello stop.</b> Finito il tempo di un esercizio, scrivi su che punto sei e passa oltre. Un punto (c) dipende spesso dal (b): se il (b) non viene, scrivi “supponiamo che la matrice sia…” e fai vedere il metodo.</p>
-<div class="box esame" data-s="4"><span class="tag">Se fai solo il secondo parziale</span>Nei primi appelli degli ultimi anni erano due esercizi e due domande di teoria in 90 minuti. Le proporzioni sono le stesse: 5 di lettura, 30 per esercizio, 15 di teoria, 10 di controllo.</div>`,
+<div class="box esame" data-s="4"><span class="tag">Se fai solo il secondo parziale</span>Nei primi appelli degli ultimi anni erano due esercizi e due domande di teoria in 90 minuti: 5 di lettura, 30 per esercizio, 15 di teoria, 10 di controllo.</div>
+<div class="box esame" data-s="4"><span class="tag">Con più teoria</span>Metti la teoria <b>prima</b> degli esercizi lunghi: se la sai, sono punti veloci. Calcola 4 minuti per una definizione o un enunciato e 10 per una dimostrazione. Se una non ti viene in 10 minuti, scrivi ipotesi e tesi e vai avanti.</div>`,
       uscite: st => { const s = 5 + st.a + st.b + st.c + st.d + st.e, m = x => x + ' min'; return { a: m(st.a), b: m(st.b), c: m(st.c), d: m(st.d), e: m(st.e), frase: s > 150 ? `Sei fuori di ${s - 150} minuti: qualcosa resterà bianco.` : s > 140 ? `Restano ${150 - s} minuti per controllare: pochi.` : `Restano ${150 - s} minuti per controllare.` }; },
       disegna(P, st) {
         const D = [5, st.a, st.b, st.c, st.d, st.e], s = D.reduce((x, y) => x + y, 0), L = [...D, Math.max(0, 150 - s)], u = 10.3 / 150, x0 = 4.6; let t = 0; const evid = P(1) * (1 - P(2)), ab = P(2) * (1 - P(3));
@@ -264,7 +266,7 @@
     },
 
 /* 15 */ {
-      id: 'conica', titolo: 'Esercizio 4 (d): la conica', dur: { 2: 1.6, 3: 1.8 },
+      id: 'conica', titolo: 'Esercizio 4 (d): la conica (anni scorsi)', dur: { 2: 1.6, 3: 1.8 },
       html: String.raw`
 <p data-s="0"><b>Come si legge.</b> “Tipo, centro, forma canonica” è una ricetta fissa: due matrici, il centro, gli autovalori. Tempo: 12 minuti. Il \(4xy\) si divide in due, e lo stesso i termini di primo grado: \[B=${pm(B2)},\qquad A=${pm(A3)}\]</p>
 <p data-s="1"><b>Tipo.</b> \(\det B=1-4=-3\lt0\) e \(\det A=9\ne0\): <b>iperbole</b>, non degenere.</p>
@@ -386,7 +388,8 @@
 <p data-s="0"><b>Esercizio 1</b>, con numeri sempre nuovi:</p><div class="allena" data-s="0" data-es="spa-diretta,spa-intersezione"></div>
 <p data-s="0"><b>Esercizio 2:</b></p><div class="allena" data-s="0" data-es="lin-immagini,lin-controimmagine,lin-cambio"></div>
 <p data-s="0"><b>Esercizio 3:</b></p><div class="allena" data-s="0" data-es="aut-parametro,euc-spettrale,euc-forma"></div>
-<p data-s="0"><b>Esercizio 4:</b></p><div class="allena" data-s="0" data-es="aff-punto-retta,aff-piano-parallelo,con-canonica"></div>`,
+<p data-s="0"><b>Esercizio 4:</b></p><div class="allena" data-s="0" data-es="aff-punto-retta,aff-piano-parallelo,aff-proiezione"></div>
+<p data-s="0"><b>Teoria:</b></p><div class="allena" data-s="0" data-es="teo-enu-spettrale,teo-dim-composta,teo-dim-ab0"></div>`,
       disegna(P, st, t) {
         const g = iper, al = P(0), r = Math.sqrt(3), s = 1.7 * Math.sin(t * .8), X = suR(Math.cosh(s), r * Math.sinh(s)), Y = suR(-Math.cosh(s), -r * Math.sinh(s)); g.fondo({ al: al * .8, nomi: false }); g.retta([1, 1], [1, 1], C.base, { al: al * .7, dash: [6, 6], w: 1.8 }); g.retta([1, 1], [1, -1], C.due, { al: al * .7, dash: [6, 6], w: 1.8 }); for (const k of [1, -1]) g.curva(x => suR(k * Math.cosh(x), r * Math.sinh(x)), -2.4, 2.4, C.dato, { al }); g.seg(X, Y, C.muted, { al, dash: [5, 6] }); g.punto(X, C.ris, { al, r: 8 }); g.punto(Y, C.ris, { al, r: 8 }); g.punto([1, 1], C.base, { al, r: 7, testo: 'centro', dx: 44, dy: 12 });
       }, vivo: true

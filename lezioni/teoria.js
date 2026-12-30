@@ -24,9 +24,9 @@
 /* 1 */ {
       id: 'inizio', titolo: 'Che cosa chiedono, contato davvero', dur: { 0: 1.2 },
       html: String.raw`
-<p class="lead" data-s="0">In fondo a ogni compito ci sono da tre a cinque domande di teoria. Sono i punti più facili da preparare a casa, perché gli argomenti <b>tornano</b>.</p>
-<p data-s="0">Ho contato le domande di 23 appelli, dal 2022 al 2026. Ogni barra dice in quanti appelli è uscito quell’argomento, in almeno una versione del compito.</p>
-<p data-s="1">In testa ci sono le <b class="c-dato">coniche</b>: 9 su 23. Chiedono poco: la definizione, oppure l’equazione di una conica fatta in un certo modo.</p>
+<p class="lead" data-s="0">Quest’anno l’appello dovrebbe avere <b>più teoria</b>. Sono i punti più facili da preparare a casa, perché gli argomenti <b>tornano</b>.</p>
+<p data-s="0">Ho contato le domande di 23 appelli, dal 2022 al 2026. Ogni barra dice in quanti appelli è uscito quell’argomento. Quest’anno però il docente è cambiato: prendili come elenco di argomenti, non come previsione.</p>
+<p data-s="1">In testa c’erano le <b class="c-dato">coniche</b>, 9 su 23, ma quest’anno pare che non ci siano. Se è così, puoi saltare la slide che ne parla.</p>
 <p data-s="2">Poi le <b class="c-ris">dimostrazioni di poche righe</b>: matrici simili, nucleo e immagine sono sottospazi, il criterio di iniettività, gli autovettori di una matrice simmetrica.</p>
 <p data-s="3">Infine gli <b class="c-base">enunciati</b>: Grassmann, teorema spettrale, scambio. Con 3 appelli ciascuno ci sono anche il teorema del rango e quello di Binet.</p>
 <div data-s="4"><p>Alla fine di questa lezione saprai:</p><ul>
@@ -142,7 +142,7 @@
     },
 
 /* 7 */ {
-      id: 'coniche', titolo: 'Coniche: definizione ed esempio pronti', stato: () => ({ c: [1, -1] }), vivo: (P) => P(1) < .5,
+      id: 'coniche', titolo: 'Coniche: definizione ed esempio pronti (anni scorsi)', stato: () => ({ c: [1, -1] }), vivo: (P) => P(1) < .5,
       html: String.raw`
 <p data-s="0"><b>Ellisse</b>: il luogo dei punti del piano per cui la <b>somma</b> delle distanze da due punti fissi, i fuochi, è costante. Guarda i due numeri: cambiano, ma la somma resta \(8\).</p>
 <p data-s="1"><b>Iperbole</b>: è costante la <b>differenza</b> delle distanze dai fuochi, in valore assoluto e non nulla. <b>Parabola</b>: punti equidistanti da un punto, il fuoco, e da una retta che non lo contiene, la direttrice.</p>
@@ -478,9 +478,9 @@
 <li>Definizione: oggetti e <b>tutte</b> le condizioni. Enunciato: <b>ipotesi</b> e tesi. Dimostrazione: una catena con il perché accanto.</li>
 <li>Quasi tutte le dimostrazioni usano una di queste mosse: portare tutto da una parte e usare la linearità; il teorema del rango; Binet; la trasposta di un prodotto; applicare \(f\) agli autovettori.</li>
 <li>Falso si dimostra con un esempio piccolo. Tieni pronti \({\large\left(\begin{smallmatrix}0&1\\0&0\end{smallmatrix}\right)}\), \({\large\left(\begin{smallmatrix}2&1\\0&2\end{smallmatrix}\right)}\) e l’unione dei due assi.</li></ol></div>
-<p data-s="0"><b>Come allenarti:</b> scegli una slide dal menu, leggi solo il titolo, scrivi la dimostrazione su un foglio e poi confronta. Cinque minuti, una al giorno.</p>
+<p data-s="0"><b>Come allenarti:</b> nella <a href="#g-teoria">teoria da scrivere</a> ci sono sessanta domande. Rispondi su un foglio, confronta e correggiti con la griglia. Due o tre al giorno bastano.</p>
 <p data-s="0">Questi esercizi usano gli stessi fatti con i numeri:</p>
-<div class="allena" data-s="0" data-es="lin-nucleo,spa-diretta,aut-simili,euc-ortogonale,con-degenere"></div>`,
+<div class="allena" data-s="0" data-es="lin-nucleo,spa-diretta,aut-simili,euc-ortogonale"></div>`,
       disegna(P, st, t) {
         const al = P(0), s = .5 - .5 * Math.cos(t * .7), k = 1 + 2 * s; centro.fondo({ al: al * .7, nomi: false }); centro.griglia(mul(T([per(k, a1), a2]), inv(T([a1, a2]))), { al: al * .8 }); centro.freccia(per(k, a1), C.base, { al, w: 4, testo: 'v_1' }); centro.freccia(a2, C.base, { al, w: 4, testo: 'v_2' }); centro.retto([0, 0], a1, a2, C.ris, { al, l: .5 }); ui('A simmetrica: due direzioni perpendicolari che non girano', [8, 1.2], C.ink, al, { size: 19 });
       }, vivo: true
