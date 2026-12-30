@@ -478,7 +478,7 @@
 <li>Definizione: oggetti e <b>tutte</b> le condizioni. Enunciato: <b>ipotesi</b> e tesi. Dimostrazione: una catena con il perché accanto.</li>
 <li>Quasi tutte le dimostrazioni usano una di queste mosse: portare tutto da una parte e usare la linearità; il teorema del rango; Binet; la trasposta di un prodotto; applicare \(f\) agli autovettori.</li>
 <li>Falso si dimostra con un esempio piccolo. Tieni pronti \({\large\left(\begin{smallmatrix}0&1\\0&0\end{smallmatrix}\right)}\), \({\large\left(\begin{smallmatrix}2&1\\0&2\end{smallmatrix}\right)}\) e l’unione dei due assi.</li></ol></div>
-<p data-s="0"><b>Come allenarti:</b> nella <a href="#g-teoria">teoria da scrivere</a> ci sono sessanta domande. Rispondi su un foglio, confronta e correggiti con la griglia. Due o tre al giorno bastano.</p>
+<p data-s="0"><b>Come allenarti:</b> nella <a href="#g-teoria">teoria da scrivere</a> ci sono più di sessanta domande. Rispondi su un foglio, confronta e correggiti con la griglia. Due o tre al giorno bastano.</p>
 <p data-s="0">Questi esercizi usano gli stessi fatti con i numeri:</p>
 <div class="allena" data-s="0" data-es="lin-nucleo,spa-diretta,aut-simili,euc-ortogonale"></div>`,
       disegna(P, st, t) {
