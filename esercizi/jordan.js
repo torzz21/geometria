@@ -1,0 +1,71 @@
+/* Forma canonica di Jordan */
+{
+  const { fr, T, mul, app, som, inv, det, rg, ker, vec, pm, span, zero, ugM, I } = G, t = String.raw, ab = Math.abs;
+  const num = (chiedi, valore, soluzione, x = {}) => ({ tipo: 'num', chiedi, valore, soluzione, ...x }), scelta = (chiedi, opzioni, soluzione) => ({ tipo: 'scelta', chiedi, opzioni, soluzione });
+  const cs = a => [...a].sort((x, y) => x - y), brutto = (V, k) => V.flat().some(x => ab(x) > k || ab(x - Math.round(x)) > 1e-9), da = (H, D) => mul(mul(H, D), inv(H));
+  const menoL = (A, l) => A.map((R, i) => R.map((x, j) => i === j ? x - l : x)), nomeN = l => l ? `A${l > 0 ? '-' : '+'}${ab(l) === 1 ? '' : ab(l)}I` : 'A', nomeP = l => l ? `(${nomeN(l)})` : 'A';
+  /* matrice di Jordan da una lista di blocchi [autovalore, lunghezza] */
+  const matJ = B => { const n = B.reduce((s, b) => s + b[1], 0), M = Array.from({ length: n }, () => Array(n).fill(0)); let i = 0; B.forEach(([l, p]) => { for (let k = 0; k < p; k++, i++) { M[i][i] = l; if (k) M[i - 1][i] = 1; } }); return M; };
+  const fatt = L => cs([...new Set(L)]).map(l => { const m = L.filter(x => x === l).length, f = l ? `(${l}-t)` : '(-t)'; return f + (m > 1 ? `^${m}` : ''); }).join('');
+  /* catene di A per l'autovalore l, nell'ordine di P. Basta per n <= 3: al massimo una catena è più lunga di 1 */
+  function catene(A, l) {
+    const N = menoL(A, l), n = A.length; let k = 1, Q = N; while (ker(mul(Q, N)).length > ker(Q).length) { Q = mul(Q, N); k++; } const K = ker(N); if (k === 1) return K.map(v => [v]);
+    const su = v => { const c = [v]; for (let i = 1; i < k; i++) c.unshift(app(N, c[0])); return c; }, c = [...I(n).filter(v => app(Q, v).every(zero)), ...ker(Q)].map(su).find(c => c[0].some(x => !zero(x))), out = [c]; let base = [c[0]];
+    K.forEach(v => { if (rg([...base, v]) > base.length) { base.push(v); out.push([v]); } }); return out;
+  }
+  const aut = (A, L, aiuti) => ({ tipo: 'insieme', molt: true, chiedi: t`Trova gli autovalori di \(A\), ripetuti secondo la molteplicità algebrica.`, valori: cs(L), nota: 'Separati da virgola; se 2 è triplo scrivi 2, 2, 2.', aiuti, soluzione: t`<p>\[P_A(t)=\det(A-tI)=${fatt(L)}\] Autovalori: \(${cs(L).join(',\\;')}\). La somma è la traccia: \(${L.reduce((a, b) => a + b, 0)}\).</p>` });
+  /* P e J: si accetta qualunque base di Jordan, con i blocchi in qualunque ordine */
+  const PJ = (A, C, L, chiedi, prima = '') => {
+    const P = T(C.flat()), J = matJ(C.map((c, i) => [L[i], c.length])), n = A.length;
+    return { tipo: 'mat', chiedi, campi: [{ nome: 'P', r: n, c: n, valore: P }, { nome: 'J', r: n, c: n, valore: J }], controlla(X, Y) {
+      const no = msg => ({ ok: false, msg }); if (Y.some((R, i) => R.some((x, j) => j === i - 1 && !zero(x))) && !Y.some((R, i) => R.some((x, j) => j !== i && j !== i - 1 && !zero(x)))) return no('In J gli 1 vanno sopra la diagonale. Se li trovi sotto, hai scritto la catena al contrario: Nu va prima di u.');
+      if (Y.some((R, i) => R.some((x, j) => j !== i && j !== i + 1 && !zero(x)))) return no('J può avere numeri diversi da zero solo sulla diagonale e subito sopra.');
+      const s = Y.slice(0, -1).map((R, i) => R[i + 1]); if (s.some(x => !zero(x) && !zero(x - 1))) return no('Subito sopra la diagonale ci sono solo 0 e 1. Se ti viene un altro numero, il primo vettore della catena non è proprio Nu.');
+      if (s.some((x, i) => !zero(x) && !zero(Y[i][i] - Y[i + 1][i + 1]))) return no('Un 1 sopra la diagonale può legare solo due autovalori uguali.'); if (zero(det(X))) return no('P non è invertibile: le colonne sono dipendenti.');
+      if (ugM(mul(A, X), mul(X, Y))) return null; if (!ugM(Y.map((R, i) => R.map((x, j) => i === j ? x : 0)).map((_, i) => [cs(Y.map((R, k) => R[k]))[i]]), cs(L.flatMap((l, i) => C[i].map(() => l))).map(x => [x]))) return no('Sulla diagonale di J vanno gli autovalori, ripetuti secondo la molteplicità algebrica.');
+      if (s.filter(x => !zero(x)).length !== C.reduce((a, c) => a + c.length - 1, 0)) return no('Il numero di 1 non torna: i blocchi di λ sono tanti quanto la molteplicità geometrica.');
+      const V = T(X), j = V.findIndex((v, k) => app(A, v).some((x, i) => ab(x - Y[k][k] * v[i] - (k && !zero(s[k - 1]) ? V[k - 1][i] : 0)) > 1e-6)); return no(j && !zero(s[j - 1]) ? `La colonna ${j + 1} di P non va bene: A per quella colonna deve dare λ volte lei stessa più la colonna ${j}.` : `La colonna ${j + 1} di P deve essere un autovettore: è la prima del suo blocco.`);
+    }, nota: 'Va bene qualunque base di Jordan, con i blocchi in qualunque ordine.', aiuti: ['Con N = A − λI: scegli u fuori dal nucleo e metti in P prima Nu e poi u (se il blocco è lungo 3: N²u, Nu, u).', 'Controlla con AP = PJ, senza calcolare l’inversa.'], soluzione: t`${prima}<p>\[P=${pm(P)},\qquad J=${pm(J)}\] Controllo: \(AP=PJ\).</p>` };
+  };
+  const mostra = c => c.length === 1 ? t`un autovettore \(${vec(c[0])}\)` : t`la catena \(${c.slice().reverse().map(vec).join('\\mapsto')}\mapsto\underline0\)`;
+
+  GRUPPO({ id: 'jordan', titolo: 'Forma canonica di Jordan', peso: 9, cap: 'capitolo 28',
+    testo: 'Quando gli autovettori non bastano: blocchi, catene, matrici P e J.',
+    ricette: [['Trovare J', t`<ol><li>Autovalori e molteplicità algebriche \(n_\lambda\). Servono radici tutte reali (oppure si lavora su \(\mathbb C\)).</li><li>Per ogni \(\lambda\): \(m_\lambda=n-\mathrm{rg}(A-\lambda I)\) è il <b>numero di blocchi</b>. Le loro lunghezze, sommate, danno \(n_\lambda\).</li><li>Se \(n_\lambda\le3\) è già deciso. Altrimenti calcola anche i ranghi delle potenze: i blocchi lunghi almeno \(i\) sono \(d_i-d_{i-1}\), con \(d_i=\dim\mathrm{Ker}(A-\lambda I)^i\).</li></ol>`],
+      ['Trovare P', t`<ol><li>Sia \(N=A-\lambda I\) e \(k\) la lunghezza del blocco più lungo. Scegli \(u\) con \(N^ku=\underline0\) ma \(N^{k-1}u\ne\underline0\).</li><li>La catena è \(N^{k-1}u,\dots,Nu,u\): si mette in \(P\) in <b>questo</b> ordine.</li><li>Per i blocchi lunghi 1 aggiungi autovettori indipendenti da quelli già usati.</li><li>Controlla \(AP=PJ\).</li></ol>`],
+      ['Potenze', t`<p>\(A^k=PJ^kP^{-1}\) e per un blocco lungo 2 \[\begin{pmatrix}\lambda&1\\0&\lambda\end{pmatrix}^k=\begin{pmatrix}\lambda^k&k\lambda^{k-1}\\0&\lambda^k\end{pmatrix}\]</p>`]] }, [
+    { id: 'jor-conta', livello: 1, titolo: 'Quali blocchi ci sono?', genera(r) {
+      const p = r.s([[2, 1], [3], [2, 2], [3, 1], [2, 1, 1], [4], [3, 2], [3, 1, 1], [2, 2, 1]]), n = p.reduce((a, b) => a + b, 0), l = r.nz(-4, 5), D = [1, 2, 3, 4].map(i => p.reduce((s, x) => s + Math.min(i, x), 0)), k = D.findIndex(x => x === n) + 1, d = D.slice(0, k), N = nomeN(l);
+      return { dati: { n, l, rg: d.map(x => n - x) }, testo: t`<p>\(A\) è una matrice \(${n}\times${n}\) con \(P_A(t)=(${l}-t)^${n}\). Posto \(N=${N}\), si sa che \[${d.map((x, i) => t`\mathrm{rg}(N${i ? '^' + (i + 1) : ''})=${n - x}`).join(',\\quad ')}\]</p>`, domande: [
+        num(t`Quanti blocchi ha la forma di Jordan di \(A\)?`, p.length, t`<p>Tanti quanti gli autovettori indipendenti: \(m_{${l}}=${n}-\mathrm{rg}(N)=${n}-${n - d[0]}=${d[0]}\).</p>`, { errori: n - d[0] !== p.length ? [{ v: n - d[0], msg: 'Questo è il rango di N: va sottratto da n.' }] : [] }),
+        num(t`Quanto è lungo il blocco più lungo?`, k, t`<p>È il primo esponente per cui la potenza di \(N\) è zero: \(N^{${k}}=0\)${k > 1 ? t`, ma \(${k === 2 ? 'N' : `N^{${k - 1}}`}\ne0\)` : ''}.</p>`, { aiuti: ['Guarda la prima potenza di N che ha rango 0.'] }),
+        { tipo: 'insieme', molt: true, chiedi: t`Scrivi le lunghezze di tutti i blocchi.`, valori: cs(p), nota: 'Separate da virgola, con le ripetizioni: 1, 1, 2.', aiuti: [t`La somma delle lunghezze è \(${n}\).`, t`I blocchi lunghi almeno \(i\) sono \(\dim\mathrm{Ker}(N^i)-\dim\mathrm{Ker}(N^{i-1})\).`], soluzione: t`<p>I nuclei hanno dimensioni \(${d.join(',\\;')}\). Gli aumenti sono \(${d.map((x, i) => x - (i ? d[i - 1] : 0)).join(',\\;')}\): tanti sono i blocchi lunghi almeno ${d.map((_, i) => i + 1).join(', ')}. Quindi le lunghezze sono \(${p.join(',\\;')}\), con somma \(${n}\).</p>` }] };
+    } },
+    { id: 'jor-2x2', livello: 2, titolo: 'Jordan per una 2×2', genera(r) {
+      const l = r.i(-3, 4), H = r.uni(2, 2), A = da(H, [[l, 1], [0, l]]), C = catene(A, l), N = menoL(A, l); if (brutto(A, 8) || A.flat().filter(x => !x).length > 1 || !A[0][1] || !A[1][0]) return this.genera(r); const c = C[0];
+      return { dati: { A, l }, testo: t`<p>Sia \[A=${pm(A)}\]</p>`, domande: [aut(A, [l, l], ['P(t) = t² − tr(A)·t + det(A): qui è un quadrato.']),
+        num(t`Quanto vale la molteplicità geometrica dell’autovalore?`, 1, t`<p>\[N=${nomeN(l)}=${pm(N)}\] ha rango \(1\), quindi \(m_{${l}}=2-1=1\): manca un autovettore e \(A\) non è diagonalizzabile.</p>`),
+        PJ(A, C, [l], t`Trova \(P\) invertibile e \(J\) in forma di Jordan con \(P^{-1}AP=J\).`, t`<p>Prendo \(u=${vec(c[1])}\), che non è un autovettore, e calcolo \(Nu=${vec(c[0])}\). In \(P\) vanno prima \(Nu\) e poi \(u\).</p>`)] };
+    } },
+    { id: 'jor-3x3', livello: 3, sim: 3, titolo: 'Jordan per una 3×3', genera(r) {
+      const caso = r.i(0, 2), l = r.i(-2, 3), m = r.i(-2, 3), B = [[[l, 2], [l, 1]], [[l, 3]], [[l, 2], [m, 1]]][caso], A = da(r.uni(3, 2), matJ(B)), N = menoL(A, l), N2 = mul(N, N); if (caso === 2 && l === m || brutto(A, 7) || brutto([N2.flat()], 25) || A.flat().filter(x => !x).length > 4 || [0, 1, 2].every(i => A[i].every((x, j) => j <= i || !x)) || [0, 1, 2].every(i => A[i].every((x, j) => j >= i || !x))) return this.genera(r);
+      const L = caso === 2 ? [l, l, m] : [l, l, l], K = ker(N), d2 = ker(N2).length, C1 = catene(A, l), C = caso === 2 ? [...C1, ...catene(A, m)] : C1, LL = C.map((_, i) => i < C1.length ? l : m);
+      return { dati: { A, l }, testo: t`<p>Sia \[A=${pm(A)}\]</p>`, domande: [aut(A, L, ['Sviluppa det(A − tI) lungo la riga o la colonna con più zeri.', 'Le radici sono intere: prova i divisori del termine noto. La somma degli autovalori è la traccia.']),
+        { tipo: 'base', chiedi: t`Trova una base dell’autospazio \(V_{${fr(l)}}\).`, n: 3, di: K, verifica: 'controlla che Av = λv.', soluzione: t`<p>\[N=${nomeN(l)}=${pm(N)}\] ha rango \(${3 - K.length}\), quindi \(m_{${l}}=${K.length}\) e \(V_{${l}}=${span(K)}\).</p>` },
+        num(t`Quanto vale \(\dim\mathrm{Ker}\,${l ? nomeP(l) : 'A'}^2\)?`, d2, t`<p>\[N^2=${pm(N2)}\] ha rango \(${3 - d2}\), quindi il nucleo ha dimensione \(${d2}\). ${d2 === (caso === 2 ? 2 : 3) ? 'È già la molteplicità algebrica: il blocco più lungo è lungo 2.' : 'Non basta ancora: il blocco è lungo 3.'}</p>`, { errori: [{ v: 3 - d2, msg: 'Questo è il rango di N²: va sottratto da 3.' }] }),
+        PJ(A, C, LL, t`Trova \(P\) invertibile e \(J\) in forma di Jordan con \(P^{-1}AP=J\).`, t`<p>Con \(N=${nomeN(l)}\) uso ${mostra(C[0])}${C.length > 1 ? `, e ${mostra(C[1])}${caso === 2 ? t` per l’autovalore \(${m}\)` : ' indipendente dal primo'}` : ''}. In \(P\) la catena va scritta partendo dalla fine.</p>`)] };
+    } },
+    { id: 'jor-potenze', livello: 2, titolo: 'Potenze con la forma di Jordan', genera(r) {
+      const l = r.s([-2, -1, 1, 2, 3]), k = r.i(3, l === 3 ? 4 : 6), A = da(r.uni(2, 2), [[l, 1], [0, l]]), pot = (X, n) => n === 1 ? X : mul(X, pot(X, n - 1)), Jk = [[l ** k, k * l ** (k - 1)], [0, l ** k]], Ak = pot(A, k), C = catene(A, l), P = T(C[0]); if (brutto(A, 8) || A.flat().some(x => !x) || brutto(Ak, 900)) return this.genera(r);
+      return { dati: { A, l, k }, testo: t`<p>Sia \[A=${pm(A)}\] che ha il solo autovalore \(${l}\).</p>`, domande: [PJ(A, C, [l], t`Trova \(P\) e \(J\) con \(P^{-1}AP=J\) in forma di Jordan.`, t`<p>\(u=${vec(C[0][1])}\), \(Nu=${vec(C[0][0])}\).</p>`),
+        { tipo: 'mat', chiedi: t`Calcola \(J^{${k}}\).`, campi: [{ nome: `J^{${k}}`, r: 2, c: 2, valore: Jk }], errori: [{ v: [[l ** k, 1], [0, l ** k]], msg: 'L’elemento in alto a destra non resta 1: diventa kλᵏ⁻¹.' }], aiuti: ['J = λI + N con N² = 0: nella formula del binomio restano solo i primi due termini.'], soluzione: t`<p>In alto a destra va \(k\lambda^{k-1}=${k}\cdot${l < 0 ? `(${l})` : l}^{${k - 1}}=${k * l ** (k - 1)}\): \[J^{${k}}=${pm(Jk)}\]</p>` },
+        { tipo: 'mat', chiedi: t`Calcola \(A^{${k}}\).`, campi: [{ nome: `A^{${k}}`, r: 2, c: 2, valore: Ak }], aiuti: ['Aᵏ = PJᵏP⁻¹. Oppure, senza P: Aᵏ = λᵏI + kλᵏ⁻¹N, con N = A − λI.'], soluzione: t`<p>\[A^{${k}}=PJ^{${k}}P^{-1}=${pm(P)}${pm(Jk)}${pm(inv(P))}=${pm(Ak)}\]</p>` }] };
+    } },
+    { id: 'jor-simili', livello: 2, titolo: 'Simili? Lo dice Jordan', genera(r) {
+      const l = r.i(-2, 3), p = r.s([[2, 1], [3]]), q = r.s([[2, 1], [3]]), f = x => da(r.uni(3, 2), matJ(x.map(y => [l, y]))), A = f(p), B = f(q), si = p.length === q.length, male = X => brutto(X, 7) || X.flat().filter(x => !x).length > 4; if (male(A) || male(B) || ugM(A, B)) return this.genera(r); const NA = menoL(A, l), NB = menoL(B, l);
+      const m = (X, N, n, nome) => num(t`\(${nome}\) ha il solo autovalore \(${l}\). Quanto vale la sua molteplicità geometrica?`, n, t`<p>\[${nomeN(l).replace('A', nome)}=${pm(N)}\] ha rango \(${3 - n}\), quindi \(m_{${l}}=${n}\).</p>`, { errori: 3 - n !== n ? [{ v: 3 - n, msg: 'Questo è il rango: va sottratto da 3.' }] : [] });
+      return { dati: { A, B, l }, testo: t`<p>Considera \[A=${pm(A)},\qquad B=${pm(B)}\] Tutte e due hanno polinomio caratteristico \(${l ? `(${l}-t)` : '(-t)'}^3\).</p>`, domande: [m(A, NA, p.length, 'A'), m(B, NB, q.length, 'B'),
+        scelta(t`\(A\) e \(B\) sono simili?`, [{ t: 'Sì: hanno la stessa forma di Jordan', ok: si, msg: 'Le molteplicità geometriche sono diverse, quindi anche il numero di blocchi.' }, { t: 'No: hanno forme di Jordan diverse', ok: !si, msg: 'Per una 3×3 con un solo autovalore il numero di blocchi decide già tutto.' }, { t: 'Sì: basta che abbiano lo stesso polinomio caratteristico', ok: false, msg: 'Non basta: le molteplicità geometriche possono essere diverse.' }, { t: 'No: due matrici non diagonalizzabili non sono mai simili', ok: false, msg: 'Lo sono quando hanno la stessa forma di Jordan.' }], si ? t`<p>Sì. Tutte e due hanno ${p.length === 1 ? 'un blocco lungo 3' : 'un blocco lungo 2 e uno lungo 1'}: sono simili alla stessa \(J\), quindi tra loro.</p>` : t`<p>No. Una ha un solo blocco lungo 3, l’altra un blocco lungo 2 e uno lungo 1. Matrici simili hanno la stessa molteplicità geometrica.</p>`)] };
+    } }
+  ]);
+}

@@ -216,6 +216,16 @@
       ['Matrici quadrate dello stesso ordine', t`\(\det(AB)=\det(A)\det(B)\)`, t`\(\det(A^{-1})\), ricavato da \(AA^{-1}=I\)`]),
 
     /* ---------- seconda parte: dimostrazioni ---------- */
+    A('enu-jordan', 2, 'enu', 'La forma di Jordan', 'jordan/teorema',
+      t`Che cos’è un <b>blocco di Jordan</b>? Enuncia il teorema sulla forma di Jordan. Che cosa dicono dei blocchi di \(\lambda\) le due molteplicità?`,
+      ['Il teorema ha un’ipotesi sul polinomio caratteristico.'],
+      t`<p>\(J_p(\lambda)\) è la matrice \(p\times p\) con \(\lambda\) sulla diagonale, \(1\) subito sopra e \(0\) altrove.</p><p>Se il polinomio caratteristico di \(A\in\M_n(\K)\) ha <b>tutte le radici in</b> \(\K\), allora \(A\) è simile a una matrice \(J\) formata da blocchi di Jordan sulla diagonale. \(J\) è unica, a parte l’ordine dei blocchi. Su \(\C\) l’ipotesi è sempre vera.</p><p>I blocchi di \(\lambda\) sono \(m_\lambda\) (geometrica), e le loro lunghezze hanno somma \(n_\lambda\) (algebrica). \(A\) è diagonalizzabile quando tutti i blocchi sono lunghi \(1\).</p>`,
+      ['La forma del blocco', 'L’ipotesi: tutte le radici nel campo', 'Simile a J, unica a parte l’ordine dei blocchi', t`Numero di blocchi \(=m_\lambda\), somma delle lunghezze \(=n_\lambda\)`]),
+    A('dim-blocco', 2, 'dim', 'Un blocco di Jordan non si diagonalizza', 'jordan/teorema',
+      t`Sia \(J=J_p(\lambda)\) con \(p\ge2\). Dimostra che \(J\) non è diagonalizzabile.`,
+      ['Quanti autovalori ha? Che cosa sarebbe la matrice diagonale?', 'In alternativa: calcola il rango di J − λI.'],
+      t`<p>\(J\) è triangolare, quindi l’unico autovalore è \(\lambda\), con \(n_\lambda=p\). Se fosse diagonalizzabile, esisterebbe \(P\) con \(P^{-1}JP=\lambda I\). Allora \(J=P(\lambda I)P^{-1}=\lambda I\), ma \(J\) ha degli \(1\) sopra la diagonale: assurdo.</p><p>Oppure: \(J-\lambda I\) ha \(p-1\) righe non nulle a scalini, quindi rango \(p-1\) e \(m_\lambda=1\lt p=n_\lambda\).</p>`,
+      [t`L’unico autovalore è \(\lambda\), con molteplicità \(p\)`, t`La diagonale sarebbe \(\lambda I\) (oppure: il rango è \(p-1\))`, t`Conclusione: \(J=\lambda I\), assurdo (oppure \(m_\lambda=1\lt p\))`]),
     A('dim-simili', 2, 'dim', 'Matrici simili, stessi autovalori', 'teoria/simili',
       t`Dimostra che due matrici simili hanno lo stesso determinante e lo stesso polinomio caratteristico.`,
       ['Usa Binet.', t`Scrivi \(tI\) come \(P^{-1}(tI)P\).`],
@@ -308,6 +318,11 @@
       ['Trasponi e guarda che cosa viene.'],
       t`<p>(i) <b>Vero.</b> \((A+B)^T=A^T+B^T=A+B\).</p><p>(ii) <b>Falso.</b> \((AB)^T=B^TA^T=BA\): è simmetrica se e solo se \(AB=BA\). Per esempio \[${m(1, 0, 0, 0)}${m(0, 1, 1, 0)}=${m(0, 1, 0, 0)}\]</p>`,
       ['(i) vero, con la trasposta della somma', '(ii) falso, con un esempio', t`La condizione \(AB=BA\)`]),
+    A('val-jordan', 2, 'val', 'Polinomio e molteplicità bastano?', 'jordan/simili',
+      t`\(A\) e \(B\) hanno lo stesso polinomio caratteristico \((\lambda-t)^n\) e la stessa molteplicità geometrica. Vero o falso? (i) Se \(n=3\) sono simili. (ii) Se \(n=4\) sono simili.`,
+      ['Il numero di blocchi è lo stesso. In quanti modi si può scrivere n come somma di quel numero di lunghezze?'],
+      t`<p>Hanno lo stesso numero di blocchi \(m\), con lunghezze di somma \(n\).</p><p>(i) <b>Vero.</b> \(3\) si scrive in un solo modo con \(m\) addendi: \(3\), \(2+1\), \(1+1+1\). Quindi la \(J\) è la stessa, a parte l’ordine dei blocchi.</p><p>(ii) <b>Falso.</b> Con \(m=2\) può essere \(4=2+2\) oppure \(4=3+1\). Con \(N=J-\lambda I\), nel primo caso \(N^2=0\), nel secondo no: le due matrici non sono simili.</p>`,
+      ['(i) vero: una sola possibilità per ogni m', '(ii) falso: 2+2 e 3+1', t`Perché non sono simili: \(N^2=0\) in un caso solo`]),
     A('val-sommadiag', 2, 'val', 'Somma di diagonalizzabili', 'autovalori/decidi',
       t`Vero o falso? Se \(A\) e \(B\) sono diagonalizzabili, anche \(A+B\) lo è. Cambia qualcosa se sono simmetriche?`,
       ['Cerca due matrici triangolari 2×2 la cui somma sia (0 1; 0 0).'],
@@ -357,6 +372,8 @@
       ['detprod', t`Se \(\det(AB)=0\) con \(A,B\) quadrate, almeno una delle due non è invertibile.`, true, t`Per Binet \(\det A\det B=0\), quindi uno dei due determinanti è zero.`],
       ['reali', t`Ogni matrice reale \(2\times2\) ha almeno un autovalore reale.`, false, t`La rotazione di \(90^\circ\), \(${m(0, -1, 1, 0)}\), ha polinomio \(t^2+1\).`],
       ['traspdet', t`Scambiando due righe il determinante cambia segno.`, true, t`È una delle proprietà che lo definiscono: due righe scambiate cambiano l’orientamento.`],
+      ['jorblocchi', t`Il numero dei blocchi di Jordan di \(\lambda\) è la sua molteplicità algebrica.`, false, t`È quella <b>geometrica</b>. \(${m(1, 1, 0, 1)}\) ha \(n_1=2\) ma un blocco solo. L’algebrica è la somma delle lunghezze.`],
+      ['jorcompl', t`Ogni matrice quadrata è simile, su \(\C\), a una matrice in forma di Jordan.`, true, t`Su \(\C\) il polinomio caratteristico ha sempre tutte le radici, ed è l’unica ipotesi del teorema.`],
       ['tritraccia', t`Due matrici con la stessa traccia e lo stesso determinante sono simili.`, false, t`\(I\) e \(${m(1, 1, 0, 1)}\) hanno traccia \(2\) e determinante \(1\), ma \(I\) è simile solo a sé stessa.`]
     ]),
     VF('euclideo', 2, 'Vero o falso: prodotto scalare e simmetriche', 'teoria/verofalso', [
